@@ -75,6 +75,24 @@ export function initSchema(): void {
       key   TEXT PRIMARY KEY,
       value TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS engagements (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      post_url        TEXT NOT NULL UNIQUE,
+      author          TEXT,
+      author_headline TEXT,
+      excerpt         TEXT NOT NULL,
+      topic           TEXT,
+      score           INTEGER,
+      reason          TEXT,
+      draft_a         TEXT,
+      draft_b         TEXT,
+      final_comment   TEXT,
+      status          TEXT NOT NULL DEFAULT 'found'
+                      CHECK (status IN ('found','drafted','done','skipped')),
+      created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+      engaged_at      TEXT
+    );
   `);
 
   const have = new Set(
@@ -150,6 +168,26 @@ export interface Post {
   scheduled_for: string | null;
   created_at: string;
   published_at: string | null;
+}
+
+// 'found' is reserved for a future automatic finder; v1 rows start 'drafted'.
+export type EngagementStatus = "found" | "drafted" | "done" | "skipped";
+
+export interface Engagement {
+  id: number;
+  post_url: string;
+  author: string | null;
+  author_headline: string | null;
+  excerpt: string;
+  topic: string | null;
+  score: number | null;
+  reason: string | null;
+  draft_a: string | null;
+  draft_b: string | null;
+  final_comment: string | null;
+  status: EngagementStatus;
+  created_at: string;
+  engaged_at: string | null;
 }
 
 export interface Setting {
