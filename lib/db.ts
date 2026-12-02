@@ -21,6 +21,18 @@ if (!globalForDb._db) {
   globalForDb._db = db;
 }
 
+// Columns added to `leads` after the original CREATE TABLE. initSchema adds
+// whichever ones an existing database lacks.
+const LEAD_EXTRA_COLUMNS: Record<string, string> = {
+  source: "TEXT",
+  place_id: "TEXT",
+  phone: "TEXT",
+  rating: "REAL",
+  review_count: "INTEGER",
+  cms: "TEXT",
+  linkedin: "TEXT",
+};
+
 /**
  * Create all tables if they do not already exist.
  * Safe to call on every startup.
@@ -65,6 +77,18 @@ export function initSchema(): void {
     );
   `);
 
+  const have = new Set(
+    (db.prepare("PRAGMA table_info(leads)").all() as { name: string }[]).map(
+      (c) => c.name
+    )
+  );
+  for (const [col, type] of Object.entries(LEAD_EXTRA_COLUMNS)) {
+    if (!have.has(col)) db.exec(`ALTER TABLE leads ADD COLUMN ${col} ${type}`);
+  }
+  db.exec(
+    "CREATE UNIQUE INDEX IF NOT EXISTS leads_place_id ON leads(place_id)"
+  );
+
   // Seed a few default settings if the table is empty.
   const count = db.prepare("SELECT COUNT(*) AS n FROM settings").get() as {
     n: number;
@@ -105,6 +129,13 @@ export interface Lead {
   email_body: string | null;
   created_at: string;
   sent_at: string | null;
+  source: string | null;
+  place_id: string | null;
+  phone: string | null;
+  rating: number | null;
+  review_count: number | null;
+  cms: string | null;
+  linkedin: string | null;
 }
 
 export interface Post {

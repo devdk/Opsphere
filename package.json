@@ -10,6 +10,7 @@
     "lint": "next lint",
     "db:init": "node scripts/init-db.js",
     "scheduler": "node scripts/scheduler.js",
+    "leads:find": "node scripts/find-leads.js",
     "seed": "node lib/seed.js"
   },
   "dependencies": {
