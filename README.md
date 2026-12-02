@@ -97,7 +97,7 @@ Meta token refreshes itself.
 
 ## Finding leads
 
-Leads come from google-maps-scraper-kit, a separate local scraper.
+Leads come from [google-maps-scraper-kit](https://github.com/Mahanaicoach/google-maps-scraper-kit), a separate local scraper.
 
 1. Clone the kit and start its engine: `python scripts/engine.py start` (the port comes from the kit's own `.env`).
 2. In `.env.local`, set `MAPS_KIT_DIR` to the kit's folder, and `MAPS_KIT_PYTHON` if `python3` is not your interpreter.

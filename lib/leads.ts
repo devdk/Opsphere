@@ -32,6 +32,13 @@ function num(v: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+// Scraped links are rendered as hrefs on the Leads page, so a javascript: or
+// other non-web URL must never get through.
+function webUrl(v: unknown): string | null {
+  const t = text(v);
+  return t && /^https?:\/\//i.test(t) ? t : null;
+}
+
 /** Boundary for the scraper kit's JSON: validates and normalises each row. */
 export function parseListings(input: unknown): {
   listings: MapsListing[];
@@ -57,13 +64,13 @@ export function parseListings(input: unknown): {
       title,
       phone: text(r.phone),
       emails: text(r.emails),
-      website: text(r.website),
+      website: webUrl(r.website),
       category: text(r.category),
       address: text(r.address),
       review_rating: num(r.review_rating),
       review_count: count === null ? null : Math.trunc(count),
       cms: text(r.cms),
-      linkedin: text(r.linkedin),
+      linkedin: webUrl(r.linkedin),
     });
   }
   return { listings, skipped };
