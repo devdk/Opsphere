@@ -105,6 +105,10 @@ async function checkCompaniesHouse() {
       if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
       for (const k of Object.keys(d.results)) total[k] += d.results[k];
       total.failed += d.failed;
+      if (d.rateLimited) {
+        console.error("Companies House rate limit reached (600 requests per 5 minutes). Re-run the import in a few minutes to check the rest.");
+        break;
+      }
       if (d.remaining === 0 || d.checked === 0) break;
     }
   } catch (e) {

@@ -51,7 +51,8 @@ const BROWSER_UA =
 const SITE_PATHS = ["", "contact", "contact-us", "privacy-policy", "terms"];
 const NUMBER_RE =
   /(?:company|registered|registration|reg\.?)[^<>\n]{0,80}?\b((?:SC|NI|OC|SO|NC)?\s?\d{6,8})\b/gi;
-const POSTCODE_RE = /\b([A-Z]{1,2})[0-9][0-9A-Z]?\s*[0-9][A-Z]{2}\b/i;
+// Group 1 is the district ("M14"), group 2 the area ("M").
+const POSTCODE_RE = /\b(([A-Z]{1,2})[0-9][0-9A-Z]?)\s*[0-9][A-Z]{2}\b/i;
 
 export class ChHttpError extends Error {
   status: number;
@@ -77,7 +78,14 @@ export function normalizeName(s: string): string {
   return tokens.join(" ");
 }
 
+/** "M14 7WB" -> "M" */
 export function postcodeArea(text: string): string | null {
+  const m = POSTCODE_RE.exec(text);
+  return m ? m[2].toUpperCase() : null;
+}
+
+/** "M14 7WB" -> "M14" */
+export function postcodeDistrict(text: string): string | null {
   const m = POSTCODE_RE.exec(text);
   return m ? m[1].toUpperCase() : null;
 }
@@ -99,9 +107,13 @@ export function sharesDistinctiveToken(
   return tokens.some((t) => leadWords.has(t) || (host !== "" && host.includes(t)));
 }
 
-function sameArea(lead: LeadFacts, c: ChCompany): boolean {
-  const a = lead.location ? postcodeArea(lead.location) : null;
-  const b = c.postcode ? postcodeArea(c.postcode) : null;
+function samePostcode(
+  lead: LeadFacts,
+  c: ChCompany,
+  part: (text: string) => string | null
+): boolean {
+  const a = lead.location ? part(lead.location) : null;
+  const b = c.postcode ? part(c.postcode) : null;
   return a !== null && a === b;
 }
 
@@ -109,7 +121,10 @@ export function classifyByNumber(lead: LeadFacts, c: ChCompany): ChCheck {
   const check = (result: ChResult): ChCheck => ({ result, via: "website", company: c });
   if (c.status !== "active") return check("inactive");
   if (!CORPORATE_TYPES.has(c.type)) return check("review");
-  if (sameArea(lead, c) || sharesDistinctiveToken(c.name, lead)) return check("company");
+  // The number may be a web designer's footer credit on a sole trader's site.
+  // A whole area ("M") is too broad to rule that out, so require the district.
+  const near = samePostcode(lead, c, postcodeDistrict);
+  if (near || sharesDistinctiveToken(c.name, lead)) return check("company");
   return check("review");
 }
 
@@ -121,7 +136,9 @@ export function classifyByName(lead: LeadFacts, candidates: ChCompany[]): ChChec
   if (active.length === 0) return { result: "not_found", via: null, company: null };
   const [first] = active;
   const sure =
-    active.length === 1 && CORPORATE_TYPES.has(first.type) && sameArea(lead, first);
+    active.length === 1 &&
+    CORPORATE_TYPES.has(first.type) &&
+    samePostcode(lead, first, postcodeArea);
   return { result: sure ? "company" : "review", via: "name", company: first };
 }
 

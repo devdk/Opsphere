@@ -57,6 +57,7 @@ export async function POST() {
     checked,
     failed,
     remaining: countUncheckedUk(),
+    rateLimited,
     results,
   });
 }
