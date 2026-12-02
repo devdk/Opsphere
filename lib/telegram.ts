@@ -27,7 +27,6 @@ const RETRY_MS = 5000;
 
 const base = () => (process.env.TELEGRAM_API_BASE || "https://api.telegram.org").replace(/\/+$/, "");
 
-export const telegramTokenSet = () => Boolean(process.env.TELEGRAM_BOT_TOKEN);
 export const telegramConfigured = () =>
   Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
 
@@ -99,7 +98,9 @@ const globalForPoller = globalThis as unknown as { _tgPoller?: { stop: boolean }
  * saved before each handler runs, so a restart never replays an update.
  */
 export function startTelegramPoller(handle: (u: TgUpdate) => Promise<void>): void {
-  if (!telegramTokenSet() || globalForPoller._tgPoller) return;
+  // Without a chat id every update would be dropped, including the /start that
+  // `npm run telegram:chat-id` needs to read.
+  if (!telegramConfigured() || globalForPoller._tgPoller) return;
   initSchema();
   const state = { stop: false };
   globalForPoller._tgPoller = state;

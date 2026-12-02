@@ -54,7 +54,7 @@ export const FORMATS = {
   "myth-vs-reality":
     "Open by stating a common belief in one line. Then say what the source shows instead, with specifics. End with what to do differently.",
   breakdown:
-    "Open with a hook line of under 12 words. Then three short paragraphs that start with the labels 'What happened:', 'Why it matters:' and 'What to do:'. No other headings.",
+    "Open with a hook line of under 12 words. Then three short paragraphs: what happened, why it matters, and what to do about it. No headings or labels.",
 } as const;
 export type FormatId = keyof typeof FORMATS;
 export const FORMAT_IDS = Object.keys(FORMATS) as FormatId[];
@@ -63,7 +63,7 @@ export const TONES = {
   "dry and direct": "Understated, blunt, a little wry. No exclamation marks.",
   curious: "Open-minded and exploratory. Wonders aloud, admits what is not yet clear.",
   sceptical: "Questions the claims, asks for evidence, separates hype from substance.",
-  practical: "Focused on what a reader can do on Monday morning. Concrete and useful.",
+  practical: "Focused on concrete steps a reader can take this week.",
   "warm and plain": "Friendly, simple words, like explaining to a smart colleague over coffee.",
 } as const;
 export type ToneId = keyof typeof TONES;

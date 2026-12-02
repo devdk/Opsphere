@@ -17,7 +17,7 @@ import {
   canonicalUrl,
   type Story,
 } from "./research";
-import { joinPost, lintPost, splitPost, writePost } from "./writer";
+import { joinPost, lengthBand, lintPost, splitPost, writePost } from "./writer";
 
 export type ReviewState = "pending" | "approved" | "published" | "skipped" | "failed";
 
@@ -232,7 +232,7 @@ function replaceText(id: number, text: string, extra: { format?: FormatId; tone?
   return db.transaction(() => {
     const d = getDraft(id);
     if (!d || d.review_state !== "pending") return null;
-    const { issues } = lintPost(text);
+    const { issues } = lintPost(text, lengthBand(getPatterns(d.pillar)));
     const { caption, hashtags } = splitPost(text);
     updatePost(d.post_id, { caption, hashtags: hashtags ?? "" });
     db.prepare("UPDATE insight_drafts SET lint_issues = ?, format = ?, tone = ? WHERE id = ?").run(
