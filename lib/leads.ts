@@ -39,6 +39,12 @@ function webUrl(v: unknown): string | null {
   return t && /^https?:\/\//i.test(t) ? t : null;
 }
 
+// Google's address starts with the business name ("Embryo, 4 Jordan St, ...").
+function withoutName(address: string | null, title: string): string | null {
+  const prefix = `${title}, `;
+  return address?.startsWith(prefix) ? address.slice(prefix.length) : address;
+}
+
 /** Boundary for the scraper kit's JSON: validates and normalises each row. */
 export function parseListings(input: unknown): {
   listings: MapsListing[];
@@ -66,7 +72,7 @@ export function parseListings(input: unknown): {
       emails: text(r.emails),
       website: webUrl(r.website),
       category: text(r.category),
-      address: text(r.address),
+      address: withoutName(text(r.address), title),
       review_rating: num(r.review_rating),
       review_count: count === null ? null : Math.trunc(count),
       cms: text(r.cms),
