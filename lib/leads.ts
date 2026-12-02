@@ -146,3 +146,12 @@ export function listLeads(): Lead[] {
     .prepare("SELECT * FROM leads ORDER BY datetime(created_at) DESC, id DESC")
     .all() as Lead[];
 }
+
+export function listLeadsWithLinkedin(): Lead[] {
+  initSchema();
+  return db
+    .prepare(
+      "SELECT * FROM leads WHERE linkedin IS NOT NULL ORDER BY datetime(created_at) DESC, id DESC"
+    )
+    .all() as Lead[];
+}
