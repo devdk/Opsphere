@@ -30,6 +30,9 @@ yarn-error.log*
 /data/*.db-wal
 /data/*.db-shm
 
+# scraped leads (emails, phones)
+/data/imports/
+
 # generated output (keep folders via .gitkeep)
 /output/carousels/*
 !/output/carousels/.gitkeep

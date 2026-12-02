@@ -23,7 +23,7 @@ serving UK & Indian clients (WordPress · Elementor · Shopify · React · SEO)
 | ⏰ **Tasks & automation** | ✅ Live | Cron-driven content generation (e.g. "carousel every weekday 7am IST"), run history, in-app + email notifications |
 | 🛡️ **Token lifecycle** | ✅ Live | Daily expiry check, warnings 10 days out, Meta token **auto-refresh** |
 | 💬 **Command chat** | ✅ Live | Gemini assistant that runs dashboard actions and debugs the app itself |
-| 🎯 **Leads** | 🔜 Phase 3 | Scrape UK/India agency directories, enrich emails via Hunter.io |
+| 🎯 **Leads** | 🚧 Started | Google Maps scrape via an external kit, de-duplicated import, Leads table (Hunter.io enrichment to come) |
 | ✉️ **Outreach** | 🔜 Phase 4 | AI-personalised cold email drafting, review queue, capped sending |
 
 ## Quick start
@@ -93,6 +93,23 @@ Meta token refreshes itself.
 | `npm run db:init` | Create + seed SQLite (`data/leads.db`) |
 | `npm run scheduler` | Standalone cron runner for Tasks-page jobs |
 | `npm run seed` | Seed sample data |
+| `npm run leads:find -- "<keyword>" --city "<city>" --country gb` | Scrape Google Maps and import leads |
+
+## Finding leads
+
+Leads come from google-maps-scraper-kit, a separate local scraper.
+
+1. Clone the kit and start its engine: `python scripts/engine.py start` (the port comes from the kit's own `.env`).
+2. In `.env.local`, set `MAPS_KIT_DIR` to the kit's folder, and `MAPS_KIT_PYTHON` if `python3` is not your interpreter.
+3. With Opsphere running, scrape and import:
+
+```
+npm run leads:find -- "digital marketing agency" --city "Manchester, UK" --country gb --limit 20
+```
+
+`--country` is required (`gb` for UK, `in` for India). Without it the kit ranks results for your IP's country. Results are de-duplicated by Google `place_id`, and re-running a search never overwrites a lead's status or drafted email. The raw JSON is kept in `data/imports/` (git-ignored, it holds emails and phones).
+
+Opsphere runs the kit as a separate program and copies none of its AGPL-licensed code. Scraping Google Maps breaks Google's terms of service, so keep runs small.
 
 ## Project structure
 
