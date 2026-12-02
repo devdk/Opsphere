@@ -107,7 +107,7 @@ Leads come from [google-maps-scraper-kit](https://github.com/Mahanaicoach/google
 npm run leads:find -- "digital marketing agency" --city "Manchester, UK" --country gb --limit 20
 ```
 
-`--country` is required (`gb` for UK, `in` for India). Without it the kit ranks results for your IP's country. Results are de-duplicated by Google `place_id`, and re-running a search never overwrites a lead's status or drafted email. The raw JSON is kept in `data/imports/` (git-ignored, it holds emails and phones).
+`--country` is required (`gb` for UK, `in` for India). Without it the kit ranks results for your IP's country. Results are de-duplicated by Google `place_id`, and re-running a search never overwrites a lead's status or drafted email. The raw JSON is kept in `data/imports/` (git-ignored, it holds emails and phones). To import a saved file again without scraping, run `npm run leads:find -- --import data/imports/<file>.json --country gb`.
 
 Opsphere runs the kit as a separate program and copies none of its AGPL-licensed code. Scraping Google Maps breaks Google's terms of service, so keep runs small.
 
