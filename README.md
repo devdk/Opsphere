@@ -111,6 +111,8 @@ npm run leads:find -- "digital marketing agency" --city "Manchester, UK" --count
 
 `--country` is required (`gb` for UK, `in` for India). Without it the kit ranks results for your IP's country. Results are de-duplicated by Google `place_id`, and re-running a search never overwrites a lead's status or drafted email. The raw JSON is kept in `data/imports/` (git-ignored, it holds emails and phones). To import a saved file again without scraping, run `npm run leads:find -- --import data/imports/<file>.json --country gb`.
 
+UK leads are then checked against Companies House, because the Privacy and Electronic Communications Regulations (PECR) let you cold-email limited companies and LLPs (with your identity and an opt-out), but sole traders need their consent first. Set `COMPANIES_HOUSE_API_KEY` (free at https://developer.company-information.service.gov.uk) and the import runs the check by itself. Each lead gets one of four results, shown in the "Can email" column. `company` (Yes) is an active limited company, PLC or LLP matched with confidence. `review` (Check) is a possible match that Opsphere is not sure of, such as a different postcode or an unusual company type, so confirm it yourself on Companies House before emailing. `not_found` (No) means no active company has that name, which usually means a sole trader or partnership, so phone instead. `inactive` (No (closed)) means the company is dissolved or otherwise not active. Only `company` leads should receive cold email.
+
 Opsphere runs the kit as a separate program and copies none of its AGPL-licensed code. Scraping Google Maps breaks Google's terms of service, so keep runs small.
 
 ## Project structure

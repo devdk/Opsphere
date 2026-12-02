@@ -31,6 +31,13 @@ const LEAD_EXTRA_COLUMNS: Record<string, string> = {
   review_count: "INTEGER",
   cms: "TEXT",
   linkedin: "TEXT",
+  ch_result: "TEXT",
+  ch_number: "TEXT",
+  ch_name: "TEXT",
+  ch_type: "TEXT",
+  ch_status: "TEXT",
+  ch_via: "TEXT",
+  ch_checked_at: "TEXT",
 };
 
 /**
@@ -136,6 +143,13 @@ export interface Lead {
   review_count: number | null;
   cms: string | null;
   linkedin: string | null;
+  ch_result: "company" | "review" | "inactive" | "not_found" | null;
+  ch_number: string | null;
+  ch_name: string | null;
+  ch_type: string | null;
+  ch_status: string | null;
+  ch_via: string | null;
+  ch_checked_at: string | null;
 }
 
 export interface Post {

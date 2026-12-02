@@ -87,4 +87,33 @@ if (importAt >= 0) {
     console.error(`Retry without scraping: npm run leads:find -- --import "${file}" --country ${country}`);
     process.exit(1);
   }
+  if (REGIONS[country] === "UK") await checkCompaniesHouse();
 })();
+
+/** UK only: PECR lets us cold-email limited companies and LLPs, not sole traders. */
+async function checkCompaniesHouse() {
+  const total = { company: 0, review: 0, not_found: 0, inactive: 0, failed: 0 };
+  try {
+    for (;;) {
+      const res = await fetch(`${appUrl}/api/leads/check`, { method: "POST" });
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 400) {
+        console.error(d.error || "Companies House check is not configured");
+        console.error("Get a free key at https://developer.company-information.service.gov.uk and set COMPANIES_HOUSE_API_KEY in .env.local");
+        return;
+      }
+      if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+      for (const k of Object.keys(d.results)) total[k] += d.results[k];
+      total.failed += d.failed;
+      if (d.rateLimited) {
+        console.error("Companies House rate limit reached (600 requests per 5 minutes). Re-run the import in a few minutes to check the rest.");
+        break;
+      }
+      if (d.remaining === 0 || d.checked === 0) break;
+    }
+  } catch (e) {
+    console.error(`Companies House check failed: ${e.message}. Re-run the import to retry the unchecked leads.`);
+    return;
+  }
+  console.log(`Companies House: ${total.company} companies, ${total.review} to review, ${total.not_found} not companies, ${total.inactive} closed (${total.failed} failed)`);
+}

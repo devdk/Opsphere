@@ -1,4 +1,5 @@
 import { db, initSchema, type Lead } from "@/lib/db";
+import type { ChCheck } from "@/lib/companies-house";
 
 export type Region = "UK" | "India";
 
@@ -145,4 +146,50 @@ export function listLeads(): Lead[] {
   return db
     .prepare("SELECT * FROM leads ORDER BY datetime(created_at) DESC, id DESC")
     .all() as Lead[];
+}
+
+export function uncheckedUkLeads(
+  limit: number
+): { id: number; name: string; website: string | null; location: string | null }[] {
+  initSchema();
+  return db
+    .prepare(
+      `SELECT id, name, website, location FROM leads
+       WHERE region = 'UK' AND ch_checked_at IS NULL
+       ORDER BY id LIMIT ?`
+    )
+    .all(limit) as {
+    id: number;
+    name: string;
+    website: string | null;
+    location: string | null;
+  }[];
+}
+
+export function countUncheckedUk(): number {
+  initSchema();
+  return (
+    db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM leads WHERE region = 'UK' AND ch_checked_at IS NULL"
+      )
+      .get() as { n: number }
+  ).n;
+}
+
+export function saveChCheck(id: number, check: ChCheck): void {
+  const c = check.company;
+  db.prepare(
+    `UPDATE leads SET ch_result = ?, ch_number = ?, ch_name = ?, ch_type = ?,
+       ch_status = ?, ch_via = ?, ch_checked_at = datetime('now')
+     WHERE id = ?`
+  ).run(
+    check.result,
+    c?.number ?? null,
+    c?.name ?? null,
+    c?.type ?? null,
+    c?.status ?? null,
+    check.via,
+    id
+  );
 }
