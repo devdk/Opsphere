@@ -106,6 +106,7 @@ export default function SettingsPage() {
   const accent = data.settings.brand_accent || "#c8f542";
   const tone = data.settings.tone || "semi-formal";
   const igAudience = data.settings.ig_audience || "";
+  const engageAbout = data.settings.engage_about || "";
 
   const integrations: {
     key: keyof SettingsData["env"];
@@ -198,6 +199,20 @@ export default function SettingsPage() {
             onBlur={(e) => save("ig_audience", e.target.value)}
             placeholder="e.g. UK small-business owners"
             className="flex-1 rounded-lg border border-border bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
+          />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm" htmlFor="engage-about">
+            About your work (used for Engage comment drafts; only facts here are
+            used)
+          </label>
+          <textarea
+            id="engage-about"
+            defaultValue={engageAbout}
+            onBlur={(e) => save("engage_about", e.target.value)}
+            rows={4}
+            placeholder="Leave empty to use the default description of the agency"
+            className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
           />
         </div>
       </section>

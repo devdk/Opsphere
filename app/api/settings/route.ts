@@ -12,6 +12,7 @@ const PREFERENCE_KEYS = new Set([
   "owner_name",
   "agency",
   "ig_audience",
+  "engage_about",
 ]);
 
 function mask(s: string): string {
