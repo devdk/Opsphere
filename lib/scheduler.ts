@@ -3,12 +3,18 @@ import { db, initSchema, getPostById, updatePost } from "./db";
 import { publishPost } from "./publish";
 import { notify } from "./notify";
 import { checkTokenExpiry } from "./tokens";
+import { runScheduledDraft } from "./insights/review";
+import { handleUpdate } from "./insights/bot";
+import { startTelegramPoller, stopTelegramPoller } from "./telegram";
 
 /**
  * node-cron scheduler for recurring in-server jobs:
  *   - publish-due-posts: really publishes approved+scheduled posts (LinkedIn +
  *     Instagram) via lib/publish, with retries and notifications.
  *   - token-expiry-check: daily warning / auto-refresh (lib/tokens).
+ *   - insights-draft: daily 08:00 IST, drafts a researched LinkedIn post for
+ *     Telegram review when none is pending and the last one is 40h+ old.
+ *   - the Telegram poller, when TELEGRAM_BOT_TOKEN is set.
  *
  * Recurring content-GENERATION tasks (the Tasks page) run in the standalone
  * process: `npm run scheduler` (scripts/scheduler.js), which also calls
@@ -136,6 +142,15 @@ export function startScheduler(): void {
   // Daily 9am IST: token expiry warnings / Meta auto-refresh.
   register("0 9 * * *", "token-expiry-check", checkTokenExpiry);
 
+  // Every second day, without the */2 day-of-month reset at month ends: the
+  // job runs daily and the 40-hour gap rule decides.
+  register("0 8 * * *", "insights-draft", async () => {
+    const r = await runScheduledDraft();
+    console.log("[scheduler] insights-draft:", "skipped" in r ? `skipped, ${r.skipped}` : `draft #${r.draft.id} via ${r.channel}`);
+  });
+
+  startTelegramPoller(handleUpdate);
+
   console.log("[scheduler] started");
 }
 
@@ -143,5 +158,6 @@ export function startScheduler(): void {
 export function stopScheduler(): void {
   for (const j of jobs) j.stop();
   jobs.length = 0;
+  stopTelegramPoller();
   globalForCron._cronStarted = false;
 }

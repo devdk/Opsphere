@@ -11,7 +11,8 @@
     "db:init": "node scripts/init-db.js",
     "scheduler": "node scripts/scheduler.js",
     "leads:find": "node scripts/find-leads.js",
-    "seed": "node lib/seed.js"
+    "seed": "node lib/seed.js",
+    "telegram:chat-id": "node scripts/telegram-chat-id.js"
   },
   "dependencies": {
     "@google/genai": "^2.7.0",

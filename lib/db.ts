@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import path from "path";
 import fs from "fs";
+import { PILLAR_IDS } from "./insights/pillars";
 
 // Resolve the DB path to /data/leads.db at the project root.
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -99,6 +100,44 @@ export function initSchema(): void {
                       CHECK (status IN ('found','drafted','done','skipped')),
       created_at      TEXT NOT NULL DEFAULT (datetime('now')),
       engaged_at      TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS corpus_posts (
+      id        INTEGER PRIMARY KEY AUTOINCREMENT,
+      url       TEXT NOT NULL UNIQUE,
+      author    TEXT,
+      text      TEXT NOT NULL,
+      reactions INTEGER,
+      comments  INTEGER,
+      reposts   INTEGER,
+      posted_at TEXT,
+      pillar    TEXT NOT NULL CHECK (pillar IN (${PILLAR_IDS.map((p) => `'${p}'`).join(",")})),
+      source    TEXT NOT NULL CHECK (source IN ('paste','telegram')),
+      added_at  TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS insight_patterns (
+      pillar       TEXT PRIMARY KEY,
+      brief_json   TEXT NOT NULL,
+      stats_json   TEXT NOT NULL,
+      post_count   INTEGER NOT NULL,
+      refreshed_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS insight_drafts (
+      id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+      post_id             INTEGER NOT NULL REFERENCES posts(id),
+      pillar              TEXT NOT NULL,
+      format              TEXT NOT NULL,
+      tone                TEXT NOT NULL,
+      topic_request       TEXT,
+      source_url          TEXT NOT NULL,
+      source_title        TEXT,
+      lint_issues         TEXT NOT NULL DEFAULT '[]',
+      review_state        TEXT NOT NULL DEFAULT 'pending'
+                          CHECK (review_state IN ('pending','approved','published','skipped','failed')),
+      telegram_message_id INTEGER,
+      created_at          TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
 

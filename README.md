@@ -95,6 +95,7 @@ Meta token refreshes itself.
 | `npm run db:init` | Create + seed SQLite (`data/leads.db`) |
 | `npm run scheduler` | Standalone cron runner for Tasks-page jobs |
 | `npm run seed` | Seed sample data |
+| `npm run telegram:chat-id` | Print your Telegram chat id (after sending the bot `/start`) |
 | `npm run leads:find -- "<keyword>" --city "<city>" --country gb` | Scrape Google Maps and import leads |
 
 ## Finding leads
@@ -114,6 +115,29 @@ npm run leads:find -- "digital marketing agency" --city "Manchester, UK" --count
 UK leads are then checked against Companies House, because the Privacy and Electronic Communications Regulations (PECR) let you cold-email limited companies and LLPs (with your identity and an opt-out), but sole traders need their consent first. Set `COMPANIES_HOUSE_API_KEY` (free at https://developer.company-information.service.gov.uk) and the import runs the check by itself. Each lead gets one of four results, shown in the "Can email" column. `company` (Yes) is an active limited company, PLC or LLP matched with confidence. `review` (Check) is a possible match that Opsphere is not sure of, such as a different postcode or an unusual company type, so confirm it yourself on Companies House before emailing. `not_found` (No) means no active company has that name, which usually means a sole trader or partnership, so phone instead. `inactive` (No (closed)) means the company is dissolved or otherwise not active. Only `company` leads should receive cold email.
 
 Opsphere runs the kit as a separate program and copies none of its AGPL-licensed code. Scraping Google Maps breaks Google's terms of service, so keep runs small.
+
+## LinkedIn insights and Telegram review
+
+Opsphere writes a researched LinkedIn post about every second day on four topics (cybersecurity, LLMs, AI-native software, cybernetics) and sends it to you on Telegram. You approve, rewrite or skip it from your phone. Approving posts it to your own LinkedIn account.
+
+How it works:
+
+- **Learning what works.** Save LinkedIn posts that did well, on the Insights page or with `/save` in Telegram. Opsphere cannot fetch LinkedIn itself, so you paste them. With 5 new posts in a topic (or the Refresh button) it rebuilds a short brief of the hooks, structures and angles that work, plus length and hashtag stats. Posts with reactions and comments weigh more. The brief paraphrases and never quotes more than 8 words of anyone's post.
+- **Research.** The daily 08:00 IST job reads the topic's RSS feeds (Hacker News when they are dry), picks a story that has not been used, reads the article and writes the post with the brief, a format and a tone. Format and tone never repeat from the last two drafts. Your facts for the writer come from the `engage_about` setting, and it may not invent any others.
+- **The gap rule.** The job runs daily but only drafts when no draft is waiting for review and the newest non-skipped draft is at least 40 hours old.
+- **Review.** Each draft shows its source, format, tone and any lint problems (length, filler words, dashes, emojis, hashtags). Buttons: Approve & post, Rewrite (same story, new format and tone), Skip. Reply to the message with your own text to replace the draft.
+
+Telegram commands: `/write <keywords>` (researched draft on demand), `/save <post url>` followed by the post text and optional `reactions: N comments: N` lines, `/help`. The Insights page has the same "Write about" and save forms.
+
+### Telegram setup
+
+1. In Telegram, message **@BotFather**, send `/newbot` and follow the steps. Copy the token it gives you.
+2. Put it in `.env.local` as `TELEGRAM_BOT_TOKEN`.
+3. Open your new bot in Telegram and send it `/start`.
+4. Run `npm run telegram:chat-id`. It prints `TELEGRAM_CHAT_ID=<number>`. Put that line in `.env.local` too.
+5. Restart the dev server and POST `http://localhost:3000/api/init` (or run `npm run scheduler`, which does it). The bot starts polling.
+
+Opsphere uses long polling, so it needs no public URL and nothing should expose it to the internet. It only answers the chat in `TELEGRAM_CHAT_ID` and ignores everyone else. Without the two Telegram variables, a new draft is announced by email with a link to the Insights page.
 
 ## Project structure
 
@@ -135,6 +159,8 @@ lib/
   imagehost.ts           Cloudinary unsigned uploads
   scheduler.ts tokens.ts In-server cron + token lifecycle
   tasks.ts notify.ts     Task runner + notifications (in-app & email)
+  telegram.ts            Telegram Bot API client + long-poll loop
+  insights/              LinkedIn insights: corpus, patterns, research, writer, drafts, review bot
 scripts/scheduler.js     Standalone cron process for recurring generation
 data/                    SQLite database (git-ignored)
 ```

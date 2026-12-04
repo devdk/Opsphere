@@ -1,4 +1,4 @@
-const API = "https://api.linkedin.com";
+const API = (process.env.LINKEDIN_API_BASE || "https://api.linkedin.com").replace(/\/+$/, "");
 
 export function getLinkedInToken(): string {
   const t = process.env.LINKEDIN_ACCESS_TOKEN;
